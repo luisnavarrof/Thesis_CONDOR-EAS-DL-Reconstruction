@@ -97,7 +97,7 @@ cd thesis
 pdflatex main && bibtex main && pdflatex main && pdflatex main
 ```
 
-Every push that touches `thesis/` builds the PDF on GitHub Actions; download it from the latest run of the *Thesis PDF* workflow.
+The compiled thesis is [`thesis/Navarro_2026_MSc_Thesis_CONDOR.pdf`](thesis/Navarro_2026_MSc_Thesis_CONDOR.pdf). Every push that touches `thesis/` also builds the PDF on GitHub Actions; download it from the latest run of the *Thesis PDF* workflow.
 
 ## Relation to the published paper
 
