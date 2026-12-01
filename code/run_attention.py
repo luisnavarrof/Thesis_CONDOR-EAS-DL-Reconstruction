@@ -338,7 +338,7 @@ banner("STEP 3c/5  Attention distribution per task (mean matrix + key profile)")
 PATT_W = 120  # window; mean valid length is ~77 hits, max 411
 MIN_EVENTS = 10  # cells averaged over fewer events than this are left blank
 
-fig, axes = plt.subplots(2, 3, figsize=(19.5, 10.4),
+fig, axes = plt.subplots(2, 3, figsize=(10.0, 6.6),
                          gridspec_kw={"height_ratios": [1.35, 1.0]},
                          constrained_layout=True)
 patt_rows = []
@@ -356,8 +356,10 @@ for col, (title, attn) in enumerate(tasks_attn):
                    interpolation="nearest")
     ax.set_title(title)
     ax.set_xlabel("Key position"); ax.set_ylabel("Query position")
+    ax.grid(False)
     cb = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
-    cb.set_label("Mean attention weight")
+    if col == 2:
+        cb.set_label("Mean attention weight")
 
     # where the mass sits relative to the diagonal (causal-like structure?)
     _m = np.nan_to_num(mean_mat); _tot = _m.sum() or 1.0
@@ -374,8 +376,10 @@ for col, (title, attn) in enumerate(tasks_attn):
     ax2.axhline(1.0 / _L.mean(), color=CONDOR_INK, lw=1.1, ls="--",
                 label=r"uniform level $1/\bar{L}$")
     ax2.set_xlim(-0.5, PATT_W - 0.5)
-    ax2.set_title(title + ": mean attention received")
-    ax2.set_xlabel("Sequence position"); ax2.set_ylabel("Mean attention weight")
+    ax2.set_title("Mean attention received")
+    ax2.set_xlabel("Sequence position")
+    if col == 0:
+        ax2.set_ylabel("Mean attention weight")
     ax2.legend(loc="upper right", fontsize=11)
     for pos in range(PATT_W):
         patt_rows.append({"task": title, "position": pos,

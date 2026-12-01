@@ -34,7 +34,7 @@ mpl.rcParams.update({
     "axes.edgecolor": CONDOR_INK, "axes.linewidth": 0.9, "axes.titlesize": 14,
     "axes.titleweight": "bold",
     "xtick.color": CONDOR_INK, "ytick.color": CONDOR_INK,
-    "xtick.labelsize": 12, "ytick.labelsize": 12,
+    "xtick.labelsize": 13, "ytick.labelsize": 13,
     "legend.fontsize": 12,
     "grid.color": CONDOR_GRAY, "grid.alpha": 0.25, "grid.linewidth": 0.6,
 })
@@ -46,9 +46,9 @@ FIGS.mkdir(parents=True, exist_ok=True)
 
 TASK_ORDER = ["particle", "angle", "energy"]
 TASK_TITLE = {
-    "particle": "Gamma-Hadron Discrimination",
-    "angle":    "Zenith Angle Reconstruction",
-    "energy":   "Energy Estimation",
+    "particle": "Gamma-hadron",
+    "angle":    "Zenith angle",
+    "energy":   "Energy",
 }
 XLAB = "Relative degradation (\\%)" if mpl.rcParams["text.usetex"] else "Relative degradation (%)"
 
@@ -63,23 +63,22 @@ def _barh_panel(ax, names, pct, title):
     ax.barh(names, pct, color=colors, edgecolor=CONDOR_INK, linewidth=0.6)
     for y, v in enumerate(pct):
         ax.text(v + pct.max() * 0.01, y, f"{v:.1f}%", va="center", ha="left",
-                fontsize=8.5, color=CONDOR_INK)
+                fontsize=10.5, color=CONDOR_INK)
     ax.set_title(title, fontweight="bold")
     ax.set_xlabel("Relative degradation (%)")
-    ax.set_xlim(0, pct.max() * 1.18)
+    ax.set_xlim(0, pct.max() * 1.42)
     ax.grid(True, axis="x")
 
 
 def make_ablation_figure():
     df = pd.read_csv(DIAG / "feature_ablation_results.csv")
-    fig, axes = plt.subplots(1, 3, figsize=(18, 5.2), constrained_layout=True)
+    fig, axes = plt.subplots(1, 3, figsize=(10, 4.3), constrained_layout=True)
     for ax, task in zip(axes, TASK_ORDER):
         sub = df[df["task"] == task]
         names = sub["feature"].tolist()
         pct = np.abs(sub["pct_change"].to_numpy())  # particle pct is negative
         _barh_panel(ax, names, pct, TASK_TITLE[task])
-    fig.suptitle("Feature ablation — relative degradation when each feature "
-                 "is replaced by its training-set median",
+    fig.suptitle("Feature ablation (feature replaced by its training-set median)",
                  fontweight="bold", fontsize=13)
     out = FIGS / "feature_ablation.png"
     fig.savefig(out, dpi=SAVE_DPI, bbox_inches="tight")
@@ -95,13 +94,12 @@ def make_pfi_figure():
     df = pd.read_csv(DIAG / "pfi_all_heads_sequence_only.csv")
     df["feature"] = df["feature"].str.replace("sequence::", "", regex=False)
     df["pct"] = 100.0 * df["importance_delta"] / df["baseline"]
-    fig, axes = plt.subplots(1, 3, figsize=(18, 5.2), constrained_layout=True)
+    fig, axes = plt.subplots(1, 3, figsize=(10, 4.3), constrained_layout=True)
     for ax, task in zip(axes, TASK_ORDER):
         sub = df[df["task"] == task]
         _barh_panel(ax, sub["feature"].tolist(), sub["pct"].to_numpy(),
                     TASK_TITLE[task])
-    fig.suptitle("Permutation feature importance — relative degradation when "
-                 "each feature is permuted across events",
+    fig.suptitle("Permutation feature importance (feature permuted across events)",
                  fontweight="bold", fontsize=13)
     out = FIGS / "pfi_results.png"
     fig.savefig(out, dpi=SAVE_DPI, bbox_inches="tight")

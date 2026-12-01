@@ -32,3 +32,6 @@ thesis/_preview.*
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Official submission material (signed forms), kept out of the public repository
+thesis/frontmatter/private/

@@ -84,9 +84,9 @@ print(f"  Balanced: {len(df_balanced):,} events  (target={target}/group)")
 apply_condor_style()
 
 features = ["label", "angle", "energy"]
-titles   = ["Label", "Zenith Angle", "Energy"]
+titles   = ["Particle type", r"Zenith angle ($\degree$)", "Primary energy (GeV)"]
 
-fig, axes = plt.subplots(1, 3, figsize=(18, 5), constrained_layout=True)
+fig, axes = plt.subplots(1, 3, figsize=(9.6, 3.6), constrained_layout=True)
 
 for col_idx, (feature, title) in enumerate(zip(features, titles)):
     ax = axes[col_idx]
@@ -115,18 +115,18 @@ for col_idx, (feature, title) in enumerate(zip(features, titles)):
         tick_labels = ["Proton" if v == 0 else r"$\gamma$" for v in idx]
         rot, ha = 0, "center"
     elif feature == "energy":
-        tick_labels = [str(v) for v in idx]
+        tick_labels = [{"3E2": "300", "5E2": "500", "8E2": "800"}.get(v, str(v)) for v in idx]
         rot, ha = 0, "center"
     else:  # angle — muchos bins, rotar
-        tick_labels = [str(v) for v in idx]
-        rot, ha = 45, "right"
+        tick_labels = [str(int(v)) if i % 4 == 0 else "" for i, v in enumerate(idx)]
+        rot, ha = 0, "center"
 
     ax.set_xticks(x)
     ax.set_xticklabels(tick_labels, rotation=rot, ha=ha)
-    ax.set_title(title)
     ax.set_xlabel(title)
-    ax.set_ylabel("Count")
-    ax.legend(loc="upper right")
+    ax.set_ylabel("Count" if col_idx == 0 else "")
+    if col_idx == 0:
+        ax.legend(loc="upper right")
 
 # ── Guardado ───────────────────────────────────────────────────────────
 for out in [OUT_DIAG, OUT_THESIS]:

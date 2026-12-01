@@ -21,6 +21,8 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
+plt.rcParams.update({"xtick.labelsize": 9.5, "ytick.labelsize": 9.5, "axes.labelsize": 10.5, "axes.titlesize": 11})
+
 import condor_style as style
 
 OUT = Path(__file__).resolve().parents[1] / "thesis" / "figures" / "lateral_distribution.png"
@@ -49,7 +51,7 @@ def main() -> None:
     # figure box short enough to share a page with body text instead of
     # pushing the surrounding paragraphs onto a page of their own.
     fig, (ax_map, ax_prof) = plt.subplots(
-        1, 2, figsize=(9.8, 3.15), gridspec_kw={"width_ratios": [1.0, 1.3]}
+        1, 2, figsize=(7.6, 2.6), gridspec_kw={"width_ratios": [1.0, 1.3]}
     )
 
     # ---- left panel: 2-D footprint of the density at shower maximum --------
@@ -88,7 +90,7 @@ def main() -> None:
             frac * np.cos(rad),
             frac * np.sin(rad),
             rf"${frac:g}\,r_M$",
-            fontsize=7,
+            fontsize=8.5,
             color="#2E2E2E",
             ha="center",
             va="center",
@@ -101,7 +103,7 @@ def main() -> None:
         -0.13,
         0.0,
         "core",
-        fontsize=7.5,
+        fontsize=9,
         color="#1A1A1A",
         ha="right",
         va="center",
@@ -117,8 +119,8 @@ def main() -> None:
     ax_map.set_title("Particle density on the ground", pad=7)
 
     cb = fig.colorbar(im, ax=ax_map, fraction=0.046, pad=0.03)
-    cb.set_label(r"$\log_{10}\,\rho\;[N_e\,r_M^{-2}]$", fontsize=8)
-    cb.ax.tick_params(labelsize=7)
+    cb.set_label(r"$\log_{10}\,\rho\;[N_e\,r_M^{-2}]$", fontsize=9.5)
+    cb.ax.tick_params(labelsize=8.5)
 
     # ---- right panel: radial profile for three shower ages ----------------
     r = np.logspace(-2, np.log10(10.0), 400)

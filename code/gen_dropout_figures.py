@@ -61,10 +61,10 @@ _ROCKET = ['#03051a', '#180f29', '#30173a', '#481c48', '#611f53', '#7b1f59',
 CMAP_IMPORTANCE = LinearSegmentedColormap.from_list("rocket_r", _ROCKET[::-1])
 
 # sns.set_style("ticks") + run_robustness.py rcParams. Type sizes chosen so that,
-# after the 13-in canvas is scaled to \linewidth, the body lands ~7 pt on the
-# page (a normal figure size). Panel titles are the same size as the body and
+# after the 9.5-in canvas is scaled to the 5.94-in text block, the body lands
+# ~8-9 pt on the page. Panel titles are the same size as the body and
 # NOT bold.
-FIGW = 13.0  # every figure is this wide; on-page pt = fontpt * 6.3 / FIGW
+FIGW = 9.5  # every figure is this wide; on-page pt = fontpt * 5.94 / FIGW
 mpl.rcParams.update({
     "figure.dpi": 110, "savefig.dpi": SAVE_DPI, "savefig.bbox": "tight",
     "figure.facecolor": "white", "axes.facecolor": "white",
@@ -98,13 +98,13 @@ def save(fig, name):
 # ── 1. dropout_single.png  (Fig. 4.10) ───────────────────────────────────────
 def fig_single():
     df = pd.read_csv(DIAG / "robustness_single_detector.csv")
-    maps = [("acc_drop",    "Particle - accuracy loss"),
-            ("angle_rise",  r"Angle - MAE rise ($^\circ$)"),
-            ("energy_rise", "Energy - MAE rise (GeV)")]
+    maps = [("acc_drop",    "Accuracy loss"),
+            ("angle_rise",  r"Angle MAE rise ($^\circ$)"),
+            ("energy_rise", "Energy MAE rise (GeV)")]
     # square panels (set_aspect) don't fill a tall figure, so constrained_layout
     # parks the slack between the suptitle and the panel titles -> a big gap.
     # Height tuned so the panels fill it and the suptitle sits close.
-    fig, axes = plt.subplots(1, 3, figsize=(FIGW, 4.4), constrained_layout=True)
+    fig, axes = plt.subplots(1, 3, figsize=(FIGW, 3.3), constrained_layout=True)
     for ax, (col, title) in zip(axes, maps):
         sc = ax.scatter(df["x_center"], df["y_center"], c=df[col].to_numpy(),
                         cmap=CMAP_IMPORTANCE, s=80, edgecolor=CONDOR_INK, linewidth=0.4)
@@ -113,8 +113,7 @@ def fig_single():
         ax.set_ylabel("y (m)")
         ax.set_aspect("equal")
         cb = fig.colorbar(sc, ax=ax, fraction=0.046, pad=0.04)
-        cb.set_label("Degradation when this detector is off", fontsize=11)
-        cb.ax.tick_params(labelsize=10)
+        cb.ax.tick_params(labelsize=12)
     fig.suptitle("Single-detector importance map", **SUPTITLE_KW)
     save(fig, "dropout_single.png")
 
@@ -126,7 +125,7 @@ def fig_progressive():
     panels = [("particle_acc", "Particle accuracy"),
               ("angle_mae", r"Angle MAE ($^\circ$)"),
               ("energy_mae", "Energy MAE (GeV)")]
-    fig, axes = plt.subplots(1, 3, figsize=(FIGW, 4.4), constrained_layout=True)
+    fig, axes = plt.subplots(1, 3, figsize=(FIGW, 3.7), layout="constrained")
     for ax, (col, title) in zip(axes, panels):
         mu = st[(col, "mean")].to_numpy()
         sd = np.nan_to_num(st[(col, "std")].to_numpy())
@@ -135,8 +134,8 @@ def fig_progressive():
         ax.axhline(baseline[col], color=CONDOR_INK, ls="--", lw=1.0, label="baseline")
         ax.set_title(title)
         ax.set_xlabel("Detectors switched off (%)")
-        ax.set_ylabel(title)
-        ax.legend()
+    h, l = axes[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="outside lower center", ncol=2, frameon=False)
     fig.suptitle("Reconstruction under progressive random detector failure", **SUPTITLE_KW)
     save(fig, "dropout_progressive.png")
 
@@ -150,14 +149,12 @@ def fig_regional():
     bars = [("acc_drop",    "Accuracy loss"),
             ("angle_rise",  r"Angle MAE rise ($^\circ$)"),
             ("energy_rise", "Energy MAE rise (GeV)")]
-    fig, axes = plt.subplots(2, 3, figsize=(FIGW, 8.2), constrained_layout=True)
+    fig, axes = plt.subplots(2, 3, figsize=(FIGW, 6.6), constrained_layout=True)
     for j, (col, title) in enumerate(bars):
         axes[0, j].barh(d.index, d[col], color=colors, edgecolor=CONDOR_INK)
         axes[0, j].set_title(title)
-        axes[0, j].set_xlabel(title)
         axes[1, j].barh(d.index, d[col + "_per_det"], color=colors, edgecolor=CONDOR_INK)
-        axes[1, j].set_title("per detector removed", fontsize=13)
-        axes[1, j].set_xlabel(title + " / detector")
+        axes[1, j].set_title(title + " per detector", fontsize=13)
     fig.suptitle("Impact of switching off whole detector groups", **SUPTITLE_KW)
     save(fig, "dropout_regional.png")
 
@@ -172,7 +169,7 @@ def fig_geometry():
     panels = [("particle_acc", "Particle accuracy"),
               ("angle_mae", r"Angle MAE ($^\circ$)"),
               ("energy_mae", "Energy MAE (GeV)")]
-    fig, axes = plt.subplots(1, 3, figsize=(FIGW, 4.4), constrained_layout=True)
+    fig, axes = plt.subplots(1, 3, figsize=(FIGW, 3.7), layout="constrained")
     for ax, (col, title) in zip(axes, panels):
         ax.plot(rnd["n_kept"], rnd[col], color=CONDOR_GRAY, marker="o", ms=5,
                 label="Random thinning")
@@ -182,8 +179,8 @@ def fig_geometry():
                    zorder=5, edgecolor=CONDOR_INK, label="Checkerboard")
         ax.set_title(title)
         ax.set_xlabel("Detectors kept")
-        ax.set_ylabel(title)
-        ax.legend()
+    h, l = axes[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="outside lower center", ncol=3, frameon=False)
     fig.suptitle("Array geometry trade-off at matched detector count", **SUPTITLE_KW)
     save(fig, "dropout_geometry.png")
 
@@ -212,7 +209,7 @@ def fig_regions_map():
     # cannot collide with the x-axis labels). The halves panels need no legend:
     # the dashed split line + the panel title say which side is which, and the
     # "60 modules each" count is in the caption.
-    fig, axes = plt.subplots(1, 3, figsize=(FIGW, 4.8), layout="constrained")
+    fig, axes = plt.subplots(1, 3, figsize=(FIGW, 4.2), layout="constrained")
 
     MS = 55
     for name, mask in radial.items():
@@ -239,7 +236,7 @@ def fig_regions_map():
 
     h, l = axes[0].get_legend_handles_labels()
     fig.legend(h, l, loc="outside lower center", ncol=3, frameon=False,
-               fontsize=17, handletextpad=0.4, columnspacing=2.0)
+               fontsize=14, handletextpad=0.4, columnspacing=2.0)
 
     fig.suptitle("Detector groups for the regional dropout analysis", **SUPTITLE_KW)
     save(fig, "dropout_regions_map.png")

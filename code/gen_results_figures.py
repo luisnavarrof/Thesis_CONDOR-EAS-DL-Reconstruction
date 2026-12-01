@@ -1,7 +1,8 @@
 """
 Regenera las 6 figuras de resultados del Cap. 4 desde los artefactos guardados
 (`pipeline_artifacts/test_predictions.npz` + `pipeline_artifacts/model/training_history.csv`)
-con tamaño de fuente aumentado para legibilidad en la tesis impresa.
+con lienzos de ~8-9 in de ancho: al escalarlos al cuerpo de la tesis (5.94 in)
+los rótulos quedan en ~8-9 pt.
 
 Produce:
     thesis/figures/training_curves.png
@@ -65,7 +66,8 @@ ep = np.arange(1, len(hist) + 1)
 # actually restored by EarlyStopping with restore_best_weights=True).
 best_ep = int(np.argmin(hist["val_loss"].to_numpy()) + 1)
 
-fig, axes = plt.subplots(1, 4, figsize=(20, 4.5))
+fig, axes = plt.subplots(2, 2, figsize=(8.6, 6.4))
+axes = axes.ravel()
 
 def _mark_best(ax):
     ax.axvline(best_ep, color=CONDOR_GRAY, ls=":", lw=1.2, zorder=1,
@@ -98,7 +100,7 @@ ax = axes[3]
 ax.plot(ep, hist["energy_output_mae"], color=CONDOR_INK, label="Train")
 ax.plot(ep, hist["val_energy_output_mae"], color=CONDOR_DARKRED, label="Val")
 _mark_best(ax)
-ax.set_xlabel("Epoch"); ax.set_ylabel("Energy MAE [GeV]")
+ax.set_xlabel("Epoch"); ax.set_ylabel("Energy MAE (standardized)")
 ax.set_title("Energy MAE")
 ax.legend()
 
@@ -117,10 +119,11 @@ y_prob = pred["particle_probability"]
 
 cm = confusion_matrix(y_true, y_pred, normalize="true")
 cm_counts = confusion_matrix(y_true, y_pred)  # raw event counts per cell
-fig, axes = plt.subplots(1, 2, figsize=(11.5, 5))
+fig, axes = plt.subplots(1, 2, figsize=(8.6, 3.9))
 
 ax = axes[0]
 im = ax.imshow(cm, cmap=CMAP_SEQ, vmin=0, vmax=1)
+ax.grid(False)
 ax.set_xticks([0, 1]); ax.set_yticks([0, 1])
 ax.set_xticklabels(["Proton", r"$\gamma$"])
 ax.set_yticklabels(["Proton", r"$\gamma$"])
@@ -158,7 +161,7 @@ e_true_str = pred["energy_true_str"]
 colors = {energies[0]: LIGHTRED, energies[1]: CONDOR_RED, energies[2]: CONDOR_DARKRED}
 labels = {"3E2": "300 GeV", "5E2": "500 GeV", "8E2": "800 GeV"}
 
-fig, (axE, axZ) = plt.subplots(1, 2, figsize=(12, 5.2))
+fig, (axE, axZ) = plt.subplots(1, 2, figsize=(8.6, 4.0))
 
 # --- left: stratified by primary energy ---
 for e in energies:
@@ -188,7 +191,7 @@ for (lo, hi), col in zip(zbins, zcolors):
     auc_z = auc(fpr_z, tpr_z)
     zenith_aucs[(lo, hi)] = auc_z
     axZ.plot(fpr_z, tpr_z, color=col, lw=2.2,
-             label=fr"${lo}$--${hi}\degree$ (AUC={auc_z:.3f})")
+             label=fr"{lo}–{hi}$\degree$ (AUC={auc_z:.3f})")
 axZ.plot([0, 1], [0, 1], "--", color=CONDOR_GRAY, lw=1)
 axZ.set_xlabel("False positive rate"); axZ.set_ylabel("True positive rate")
 axZ.set_title("Stratified by zenith angle")
@@ -216,7 +219,7 @@ isg_a = ptype_a == 1; isp_a = ptype_a == 0
 mae_a = float(abs_err.mean()); bias_a = float(res.mean())
 psf68 = float(np.percentile(abs_err, 68))
 
-fig, axes = plt.subplots(1, 3, figsize=(17.5, 5.2))
+fig, axes = plt.subplots(1, 3, figsize=(9.6, 3.6))
 
 # Panel 1: absolute error distribution by particle type
 ax = axes[0]
@@ -224,9 +227,9 @@ bins = np.linspace(0, np.percentile(abs_err, 99), 60)
 ax.hist(abs_err[isp_a], bins=bins, color=CONDOR_INK, alpha=0.55, label="Proton", density=True)
 ax.hist(abs_err[isg_a], bins=bins, color=CONDOR_DARKRED, alpha=0.6, label=r"$\gamma$", density=True)
 ax.axvline(psf68, color=CONDOR_GRAY, ls="--", lw=1.3, label=f"PSF$_{{68}}$ = {psf68:.2f}$\\degree$")
-ax.set_xlabel(r"Absolute error $|\hat{\theta}-\theta_\mathrm{true}|$ [$\degree$]")
+ax.set_xlabel(r"$|\hat{\theta}-\theta_\mathrm{true}|$ [$\degree$]")
 ax.set_ylabel("Density")
-ax.set_title("Absolute error by particle type")
+ax.set_title("Absolute error")
 ax.text(0.97, 0.55, f"MAE = {mae_a:.3f}$\\degree$\nBias = {bias_a:+.3f}$\\degree$",
         transform=ax.transAxes, ha="right", va="top", fontsize=11,
         bbox=dict(boxstyle="round,pad=0.3", facecolor="white", alpha=0.85))
@@ -241,10 +244,10 @@ rb = np.linspace(-1, 1, 60)
 ax.hist(rel_a[isp_nz], bins=rb, color=CONDOR_INK, alpha=0.55, label="Proton", density=True)
 ax.hist(rel_a[isg_nz], bins=rb, color=CONDOR_DARKRED, alpha=0.6, label=r"$\gamma$", density=True)
 ax.axvline(0, color=CONDOR_INK, lw=1)
-ax.set_xlabel(r"Relative error $(\hat{\theta}-\theta_\mathrm{true})/\theta_\mathrm{true}$")
+ax.set_xlabel(r"$(\hat{\theta}-\theta_\mathrm{true})/\theta_\mathrm{true}$")
 ax.set_ylabel("Density")
-ax.set_title("Relative error by particle type")
-ax.legend(loc="upper right")
+ax.set_title("Relative error")
+ax.legend(loc="upper left")
 
 # Panel 3: linearity profile E[theta_hat | theta_true] with +/- 1 sigma.
 # NOTE: theta_true is DISCRETE in 2-degree steps (0, 2, 4, ..., 40 deg from the
@@ -269,9 +272,10 @@ ax.fill_between(xs, means - stds, means + stds, color=CONDOR_DARKRED, alpha=0.20
                 zorder=2, label=r"$\pm 1\sigma$")
 ax.plot(xs, means, color=CONDOR_DARKRED, lw=2, marker="o", ms=4, zorder=3,
         label=r"$\mathbb{E}[\hat{\theta}\,|\,\theta_\mathrm{true}]$")
-ax.set_xlabel(r"True zenith angle $\theta_\mathrm{true}$ [$\degree$]")
-ax.set_ylabel(r"Reconstructed $\hat{\theta}$ [$\degree$]")
+ax.set_xlabel(r"$\theta_\mathrm{true}$ [$\degree$]")
+ax.set_ylabel(r"$\hat{\theta}$ [$\degree$]")
 ax.set_title("Linearity profile")
+ax.set_xticks([0, 10, 20, 30, 40])
 ax.legend(loc="upper left")
 fig.tight_layout()
 fig.savefig(FIGS / "angle_results.png")
@@ -291,7 +295,7 @@ mu, sigma = float(rel.mean()), float(rel.std())
 mu_p, sig_p = float(rel[isp_e].mean()), float(rel[isp_e].std())
 mu_g, sig_g = float(rel[isg_e].mean()), float(rel[isg_e].std())
 
-fig, axes = plt.subplots(1, 2, figsize=(13, 5.2))
+fig, axes = plt.subplots(1, 2, figsize=(8.6, 3.7))
 
 # Panel 1: overall pull distribution with a Gaussian reference curve
 ax = axes[0]
@@ -308,9 +312,9 @@ ax.set_ylabel("Density")
 ax.set_title("Energy pull distribution")
 ax.legend(loc="upper right")
 
-# Panel 2: pull stratified by particle type. Both classes are unbiased at the
-# few-percent level, but gamma-induced showers have roughly twice the width of
-# proton-induced ones -- proton showers reach many detectors with a more
+# Panel 2: pull stratified by particle type. Protons are essentially unbiased,
+# gammas are overestimated by ~13%, and gamma-induced showers have roughly
+# twice the width of proton-induced ones -- proton showers reach many detectors with a more
 # stable lateral profile at fixed energy, while gamma showers depend more
 # sensitively on the electromagnetic core position.
 ax = axes[1]
@@ -322,7 +326,7 @@ ax.axvline(0, color=CONDOR_INK, lw=1)
 ax.set_xlabel(r"Pull $(\hat{E}-E_\mathrm{true})/E_\mathrm{true}$")
 ax.set_ylabel("Density")
 ax.set_title("Energy pull by particle type")
-ax.legend(loc="upper right", fontsize=10)
+ax.legend(loc="center right", fontsize=10.5)
 fig.tight_layout()
 fig.savefig(FIGS / "energy_analysis.png")
 plt.close(fig)
@@ -347,14 +351,15 @@ idx_true = np.array([level_to_idx[s] for s in e_true_str])
 idx_pred = closest_level(E_p)
 mig = confusion_matrix(idx_true, idx_pred, normalize="true")
 
-fig, ax = plt.subplots(figsize=(7, 6))
+fig, ax = plt.subplots(figsize=(5.4, 4.6))
 im = ax.imshow(mig, cmap=CMAP_SEQ, vmin=0, vmax=1)
+ax.grid(False)
 ax.set_xticks(range(3)); ax.set_yticks(range(3))
 ax.set_xticklabels([labels[l] for l in levels])
 ax.set_yticklabels([labels[l] for l in levels])
 ax.set_xlabel("Reconstructed energy bin")
 ax.set_ylabel("True energy")
-ax.set_title("Energy migration matrix (row-normalized)")
+ax.set_title("Energy migration (row-normalized)")
 for i in range(3):
     for j in range(3):
         ax.text(j, i, f"{mig[i, j]:.2f}", ha="center", va="center",

@@ -13,7 +13,7 @@ Figure~\ref{fig:training_curves} shows the training and validation loss and metr
 \begin{figure*}[ht!]
     \centering
     \includegraphics[width=1\linewidth]{figures/training_curves.png}
-    \caption[Training and validation curves across the three tasks.]{Training and validation curves as a function of epoch. From left to right: combined multi-task loss, gamma-hadron F1 score, angular MAE, and energy MAE. The vertical dotted line in each panel marks the best checkpoint epoch (minimum combined validation loss), restored for the final evaluation. All tasks converge jointly without divergence.}
+    \caption[Training and validation curves across the three tasks.]{Training and validation curves as a function of epoch. Top row: combined multi-task loss and gamma-hadron F1 score. Bottom row: angular MAE and energy MAE, the latter computed on the standardized (z-score) energy target used in training. The vertical dotted line in each panel marks the best checkpoint epoch (minimum combined validation loss), restored for the final evaluation. All tasks converge jointly without divergence.}
     \label{fig:training_curves}
 \end{figure*}
 
@@ -78,7 +78,7 @@ Across zenith angle bins the AUC ranges from 0.984 to 0.994, so discrimination i
 
 \begin{figure}[ht!]
     \centering
-    \includegraphics[width=0.85\linewidth]{figures/roc_stratified.png}
+    \includegraphics[width=1\linewidth]{figures/roc_stratified.png}
     \caption[ROC curves grouped by energy and zenith angle.]{ROC curves for gamma-hadron discrimination, grouped by primary energy (left) and zenith angle bin (right). AUC values are shown in the legend for each group.}
     \label{fig:roc_stratified}
 \end{figure}
@@ -164,7 +164,7 @@ Figure~\ref{fig:energy_analysis} shows the overall pull distribution and its dec
 \begin{figure*}[ht!]
     \centering
     \includegraphics[width=1\linewidth]{figures/energy_analysis.png}
-    \caption[Energy pull distribution overall and by particle type.]{Energy estimation analysis. \textbf{Left:} overall pull distribution $(\hat{E} - E_\mathrm{true})/E_\mathrm{true}$ with Gaussian reference curve ($\mu = 0.065$, $\sigma = 0.331$). \textbf{Right:} pull distribution split by particle type; both classes are essentially unbiased but gamma events show roughly twice the width of proton events, consistent with the per-class resolutions in Table~\ref{tab:energy_stratified}.}
+    \caption[Energy pull distribution overall and by particle type.]{Energy estimation analysis. \textbf{Left:} overall pull distribution $(\hat{E} - E_\mathrm{true})/E_\mathrm{true}$ with Gaussian reference curve ($\mu = 0.065$, $\sigma = 0.331$). \textbf{Right:} pull distribution split by particle type. Proton events are essentially unbiased ($\mu_p = +0.004$), whereas gamma events are overestimated by about 13\% ($\mu_\gamma = +0.127$) and show roughly twice the width of proton events, consistent with the per-class values in Table~\ref{tab:energy_stratified}.}
     \label{fig:energy_analysis}
 \end{figure*}
 

@@ -87,8 +87,11 @@
     %\maketitle
     \input{frontmatter/title}
     
-    % Committee %
-    \input{frontmatter/committee}
+    % Official submission only: library validation form (page 2) and committee page
+    \IfFileExists{frontmatter/private/constancia_biblioteca.pdf}{%
+        \includepdf[pages=1,scale=0.93,pagecommand={\thispagestyle{empty}}]{frontmatter/private/constancia_biblioteca.pdf}
+        \input{frontmatter/committee}
+    }{}
     
     % USM format margin
     \newgeometry{top=.9in, bottom=.9in, left=4cm, right=2.5cm, headheight=15pt, headsep=0.2in, includehead}
